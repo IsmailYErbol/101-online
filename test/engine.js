@@ -19,6 +19,10 @@ assert.equal(E.handCost(['Q♥']), 20); assert.equal(E.handCost(['Q♥', '9♦']
 // один на один: 6 и 7 не переводятся, ни за столом на двоих, ни когда двое остались
 for (const n of [2, 3]) { r = mk(n); H(r, ['6♥', '9♠'], ['6♠', '7♥', 'K♥']); if (n === 3) r.p[2].out = true; set(r, { discard: ['9♥'], deck: ['9♣', '9♦', 'J♦', 'J♣'] });
   E.play(r, 0, '6♥', 0); assert.deepEqual(E.legal(r, 1), []); assert(!E.play(r, 1, '6♠', 0)); E.take(r, 1, 0); assert.equal(r.p[1].hand.length, 4); assert.equal(r.pen, 0); assert.equal(r.turn, 0); }
+// любая дама ложится на любую карту и закрывает восьмёрку, но штраф не снимает
+for (const q of ['Q♠', 'Q♥', 'Q♦', 'Q♣']) for (const top of ['9♠', '10♥', 'A♦', 'J♣', '8♠']) { r = mk(3); H(r, [q, '10♠', '7♥']); set(r, { discard: [top], deck: ['J♦'], kind: E.rank(top), extra: top === '8♠' }); assert(E.legal(r, 0).includes(q), q + ' на ' + top); assert(E.play(r, 0, q, 0)); assert.equal(r.turn, 1); assert(!r.extra); }
+for (const top of ['6♠', '7♠', 'K♠']) { r = mk(3); H(r, ['Q♠', 'Q♥']); set(r, { discard: [top], deck: ['J♦'], pen: 1, kind: E.rank(top) }); assert.deepEqual(E.legal(r, 0), []); }
+r = mk(3); H(r, ['Q♥', '10♠'], ['9♠', '9♥', 'Q♣']); set(r, { discard: ['9♣'], deck: ['J♦'] }); E.play(r, 0, 'Q♥', 0); assert.deepEqual(E.legal(r, 1), ['9♥', 'Q♣']);
 // чужие карты не утекают
 r = mk(8); E.act(r, 0, { t: 'start' }, 0); const s = JSON.stringify(E.view(r, 3, 0)); assert(!s.includes('"hand":[]') && E.view(r, 3, 0).p.every(p => p.hand === undefined) && !s.includes('conn'));
 assert(!E.act(r, (r.turn + 1) % 8, { t: 'take' }, 0), 'чужой ход'); assert(!E.act(r, r.turn, { t: 'play', c: 'Z♠' }, 0));
