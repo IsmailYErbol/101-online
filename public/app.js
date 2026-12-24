@@ -204,10 +204,12 @@ function drawTable() {
       plate(p, p.late ? t('late') : p.out ? t('out') : !p.on ? t('off') : p.auto ? t('auto') : '')); });
   const tk = () => { if (can) tx({ t: 'take' }); };
   const mid = h('div', { cls: 'mid', style: `--cw:${big ? 86 : low ? 56 : innerHeight < 700 ? 58 : 70}px` }, h('div', { cls: 'piles' }, h('button', { cls: 'deck', id: 'deck', disabled: !can || (S.legal.length > 0), 'aria-label': t('take'), on: tk }, back(), h('span', { cls: 'num' }, String(S.deck))),
-    h('div', { cls: 'disc', id: 'disc' }, S.under.map((c, i) => { const d = card(c); d.style.transform = `rotate(${i ? 9 : -11}deg)`; return d; }), S.top && card(S.top, { cls: 'lit' }), S.pen > 0 && h('span', { cls: 'pen' }, '+' + S.pen))), h('div', { cls: 'say' + (hot ? ' hot' : ''), role: 'status' }, say));
+    h('div', { cls: 'disc', id: 'disc' }, S.under.map((c, i) => { const d = card(c); d.style.transform = `rotate(${i ? 9 : -11}deg)`; return d; }), S.top && card(S.top, { cls: 'lit' }), S.pen > 0 && h('span', { cls: 'pen' }, '+' + S.pen), S.suit && h('span', { cls: 'order' + red(S.suit), 'aria-label': t('order') + ': ' + T.suits[set.lang][SUIT.indexOf(S.suit)] }, pip(S.suit)))), h('div', { cls: 'say' + (hot ? ' hot' : ''), role: 'status' }, say));
   // рука веером, при большом числе карт в два ряда
   const W = low ? Math.min(innerWidth * .46, 460) : Math.min(innerWidth, 820) - (S.hand.length > 5 ? 52 : 28), H = [...S.hand].sort((a, b) => order(a) - order(b)), cw = big ? 84 : low ? 58 : innerHeight < 700 ? 56 : 68, rows = H.length > 1 && (W - cw) / (H.length - 1) < 23 ? 2 : 1, per = Math.ceil(H.length / rows), hh = Math.round(cw * 1.42) + (rows - 1) * Math.round(cw * .8) + (rows === 1 ? 8 : 0);
-  const throwIt = (c, e) => { from = box(e); if (e) e.style.visibility = 'hidden'; sel = null; tx({ t: 'play', c }); };
+  const throwIt = (c, e, s) => {
+    if (c[0] === 'Q' && S.hand.length > 1 && !s) return askSuit(c); from = box(e); if (e) e.style.visibility = 'hidden'; sel = null; tx({ t: 'play', c, s }); };
+  const askSuit = c => modal('suit', t('suitq'), [h('p', { cls: 'soft', style: 'text-align:center;margin-bottom:14px' }, t('suitt')), h('div', { cls: 'suits' }, [...SUIT].map((s, i) => h('button', { cls: 'suitb' + red(s), on: () => { shut(); if (S?.turn === S?.you && S.legal.includes(c)) throwIt(c, app.querySelector(`.hand [data-c="${c}"]`), s); } }, pip(s), T.suits[set.lang][i])))], btn(t('close'), shut, 'line'));
   const hand = h('div', { cls: 'hand', style: `--cw:${cw}px;--hh:${hh}px;width:${W}px` }, H.map((c, k) => {
     const r = Math.floor(k / per), n = r === rows - 1 ? H.length - per * (rows - 1) : per, st = Math.min(cw * (rows === 1 ? .82 : 1), n > 1 ? (W - cw) / (n - 1) : 0), j = k % per, x = (W - cw - st * (n - 1)) / 2 + st * j, off = rows === 1 ? j - (n - 1) / 2 : 0, turn = off * Math.min(5, 20 / n), y = Math.abs(off) ** 2 * Math.min(1.8, 14 / n ** 1.5), yes = ok.includes(c);
     return card(c, { cls: (mine ? yes ? 'yes' : 'no' : '') + (yes && c === sel && H.indexOf(c) === k ? ' sel' : ''), 'data-c': c, style: `left:${x}px;top:${r * Math.round(cw * .8) + y}px;--r:${turn}deg`, on: e => {
@@ -231,11 +233,12 @@ function fly(node, a, b, d = 260, wait = 0) {
 const seatBox = i => i === S.you ? box(document.querySelector('.hand')) : box(document.querySelector(`.seat[data-i="${i}"] .face`));
 function news(old) {
   const e = S.ev, fresh = old && old.code === S.code && e.n > old.ev.n, seat = fresh && e.k === 'play' ? e.i === S.you ? from || seatBox(e.i) : seatBox(e.i) : null; from = null;
+  if (sheet.dataset.k === 'suit' && (S.phase !== 'play' || S.turn !== S.you)) shut();
   draw();
   const m = S.chat.at(-1); if (m && old && m.n > (old.chat.at(-1)?.n || 0) && m.id !== me) { snd.msg(); if (chatOpen) seen = m.n; else toast(m.w + ': ' + m.s.slice(0, 80)); }
   if (chatOpen) chatFill();
   if (fresh) {
-    if (e.k === 'play' && seat) { const pile = $('disc'); const c = pile?.lastElementChild?.matches('.pen') ? pile.lastElementChild.previousElementSibling : pile?.lastElementChild; fly(card(e.c), seat, box(pile), 230); if (!still.matches && c) c.animate([{ opacity: 0 }, { opacity: 0, offset: .95 }, { opacity: 1 }], { duration: 230 }); snd.card(); }
+    if (e.k === 'play' && seat) { const pile = $('disc'); const c = pile?.querySelector('.lit'); fly(card(e.c), seat, box(pile), 230); if (!still.matches && c) c.animate([{ opacity: 0 }, { opacity: 0, offset: .95 }, { opacity: 1 }], { duration: 230 }); snd.card(); }
     if (e.k === 'take') { for (let k = 0; k < Math.min(e.c, 5); k++) fly(back(), box($('deck')), seatBox(e.i), 260, k * 70); snd.take(); }
     if (e.k === 'deal') { S.p.forEach((p, i) => { if (!p.out) fly(back(), box($('deck')), seatBox(i), 300, i * 60); }); snd.take(); }
     if (e.k === 'left') toast(`${e.name}: ${t('gone')}`);

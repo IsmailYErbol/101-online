@@ -100,6 +100,8 @@ h2{font-size:28px;letter-spacing:-.6px;margin-bottom:14px}h3{font-size:17px;marg
 .disc{position:relative;width:var(--cw);height:calc(var(--cw)*1.42)}.disc .card{position:absolute;inset:0}.disc .lit{box-shadow:0 0 0 2px #c5ff63,0 0 18px #9dff3f99}
 .say{margin-top:16px;padding:6px 14px;border-radius:16px;background:#0b0d17d6;font-size:14px;line-height:1.25;font-weight:600;text-align:center}.say:empty{visibility:hidden}.say.hot{background:linear-gradient(#69e84b,#23982d);color:#04210a;box-shadow:0 0 14px #69e84b73}
 .pen{position:absolute;right:-14px;top:-14px;min-width:32px;height:32px;border-radius:16px;background:#ee2f3d;color:#fff;font:800 16px/32px system-ui;text-align:center;padding:0 7px;z-index:2;box-shadow:0 0 0 2px #fff,0 3px 8px #000a}
+.order{position:absolute;right:-17px;bottom:-15px;width:44px;height:44px;border-radius:50%;background:#fff;color:#14151c;font-size:25px;display:grid;place-items:center;z-index:2;box-shadow:0 0 0 3px var(--gold),0 0 18px #f6c453a6;animation:pop .35s .2s backwards cubic-bezier(.2,1.6,.4,1)}.order.red{color:var(--red)}@keyframes pop{from{transform:scale(0)}}
+.suits{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.suitb{display:grid;justify-items:center;gap:8px;padding:16px 2px 11px;border-radius:18px;background:linear-gradient(#fff,#e9e3d6);color:#14151c;font-size:13.5px;font-weight:700;box-shadow:0 4px 12px #0007;transition:transform .1s}.suitb:active{transform:scale(.95)}.suitb svg{font-size:42px}.suitb.red{color:var(--red)}
 /* моя рука и кнопки */
 .mine{position:relative;z-index:2;flex:none;width:100%;max-width:820px;margin:0 auto;padding:2px 14px max(12px,calc(var(--sb) - 6px));display:grid;grid-template-columns:1fr;justify-items:center}
 .scroll+.mine{display:block}

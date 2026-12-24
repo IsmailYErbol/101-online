@@ -23,6 +23,10 @@ for (const n of [2, 3]) { r = mk(n); H(r, ['6♥', '9♠'], ['6♠', '7♥', 'K�
 for (const q of ['Q♠', 'Q♥', 'Q♦', 'Q♣']) for (const top of ['9♠', '10♥', 'A♦', 'J♣', '8♠']) { r = mk(3); H(r, [q, '10♠', '7♥']); set(r, { discard: [top], deck: ['J♦'], kind: E.rank(top), extra: top === '8♠' }); assert(E.legal(r, 0).includes(q), q + ' на ' + top); assert(E.play(r, 0, q, 0)); assert.equal(r.turn, 1); assert(!r.extra); }
 for (const top of ['6♠', '7♠', 'K♠']) { r = mk(3); H(r, ['Q♠', 'Q♥']); set(r, { discard: [top], deck: ['J♦'], pen: 1, kind: E.rank(top) }); assert.deepEqual(E.legal(r, 0), []); }
 r = mk(3); H(r, ['Q♥', '10♠'], ['9♠', '9♥', 'Q♣']); set(r, { discard: ['9♣'], deck: ['J♦'] }); E.play(r, 0, 'Q♥', 0); assert.deepEqual(E.legal(r, 1), ['9♥', 'Q♣']);
+// положивший даму заказывает масть; заказ держится, пока его не закрыли; без выбора остаётся масть самой дамы
+r = mk(3); H(r, ['Q♥', '10♠'], ['9♠', '9♥', 'Q♣'], ['K♦', '9♦']); set(r, { discard: ['9♣'], deck: ['J♦', 'J♥'] }); assert(E.play(r, 0, 'Q♥', 0, '♠')); assert.equal(E.view(r, 1, 0).suit, '♠'); assert.deepEqual(E.legal(r, 1), ['9♠', 'Q♣']);
+E.play(r, 1, 'Q♣', 0, '♦'); assert.deepEqual(E.legal(r, 2), ['K♦', '9♦']); E.play(r, 2, '9♦', 0); assert.equal(r.suit, ''); 
+r = mk(3); H(r, ['Q♥', '10♠'], ['9♣', '10♣']); set(r, { discard: ['9♣'], deck: ['J♥', 'J♦'] }); E.play(r, 0, 'Q♥', 0, 'X'); assert.equal(r.suit, '♥'); E.take(r, 1, 0); assert.equal(r.suit, '♥', 'заказ не пропадает, если взяли карту');
 // чужие карты не утекают
 r = mk(8); E.act(r, 0, { t: 'start' }, 0); const s = JSON.stringify(E.view(r, 3, 0)); assert(!s.includes('"hand":[]') && E.view(r, 3, 0).p.every(p => p.hand === undefined) && !s.includes('conn'));
 assert(!E.act(r, (r.turn + 1) % 8, { t: 'take' }, 0), 'чужой ход'); assert(!E.act(r, r.turn, { t: 'play', c: 'Z♠' }, 0));
