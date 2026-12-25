@@ -122,7 +122,7 @@ h2{font-size:28px;letter-spacing:-.6px;margin-bottom:14px}h3{font-size:17px;marg
 .panel h2{text-align:center;margin-bottom:12px;font-size:24px}.panel .body{flex:0 1 auto;min-height:0;overflow:hidden auto;overscroll-behavior:contain}.panel .btn{margin-top:12px;flex:none}
 .res .item{min-height:52px;padding:7px 12px;gap:10px}.res .item.win{background:linear-gradient(90deg,#f6c45342,#f6c4530f)}.res .hc{display:flex;gap:2px;flex-wrap:wrap;margin-top:3px}
 .mini{display:inline-flex;align-items:center;gap:1px;padding:0 3px;border-radius:4px;background:var(--paper);color:#14151c;font:700 11px/17px system-ui}.mini.red{color:var(--red)}.mini svg{font-size:9px}
-.res .add{width:52px;text-align:right;color:#ff9a9a}.res .tot{width:40px;text-align:right;font-size:18px;color:#ffdf8d}
+.res .add{width:52px;text-align:right;color:#ff9a9a}.res .add.less{color:#7be86a}.res .tot{width:40px;text-align:right;font-size:18px;color:#ffdf8d}
 .rules b{display:block;color:var(--gold);margin-top:14px}.rules p{line-height:1.45}
 .msgs{display:flex;flex-direction:column;gap:7px;min-height:38vh}.bub{max-width:82%;align-self:flex-start;background:#2a3058;border-radius:17px;padding:7px 13px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}.bub small{display:block;color:var(--soft);font-weight:600}.bub.my{align-self:flex-end;background:#2f9e3f;color:#fff}
 .quick{display:flex;gap:6px;overflow:auto hidden;margin-top:10px;flex:none}.quick button{flex:none;font-size:25px;width:46px;height:42px;border-radius:13px;background:#2a3058}

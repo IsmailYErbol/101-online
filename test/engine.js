@@ -27,6 +27,9 @@ r = mk(3); H(r, ['Q♥', '10♠'], ['9♠', '9♥', 'Q♣']); set(r, { discard: 
 r = mk(3); H(r, ['Q♥', '10♠'], ['9♠', '9♥', 'Q♣'], ['K♦', '9♦']); set(r, { discard: ['9♣'], deck: ['J♦', 'J♥'] }); assert(E.play(r, 0, 'Q♥', 0, '♠')); assert.equal(E.view(r, 1, 0).suit, '♠'); assert.deepEqual(E.legal(r, 1), ['9♠', 'Q♣']);
 E.play(r, 1, 'Q♣', 0, '♦'); assert.deepEqual(E.legal(r, 2), ['K♦', '9♦']); E.play(r, 2, '9♦', 0); assert.equal(r.suit, ''); 
 r = mk(3); H(r, ['Q♥', '10♠'], ['9♣', '10♣']); set(r, { discard: ['9♣'], deck: ['J♥', 'J♦'] }); E.play(r, 0, 'Q♥', 0, 'X'); assert.equal(r.suit, '♥'); E.take(r, 1, 0); assert.equal(r.suit, '♥', 'заказ не пропадает, если взяли карту');
+// закончил дамой: минус 20, пиковой минус 40, счёт может стать отрицательным; остальным очки как обычно
+for (const [q, was, now] of [['Q♥', 50, 30], ['Q♠', 50, 10], ['Q♠', 5, -35], ['Q♦', 20, 0]]) { r = mk(3); H(r, [q], ['A♥'], ['Q♠']); r.p[0].score = was; set(r, { discard: ['9♣'], deck: ['J♦'] }); E.play(r, 0, q, 0); assert.equal(r.p[0].score, now); assert.equal(r.p[1].score, 11); assert.equal(r.p[2].score, 40); assert.equal(r.phase, 'round'); assert.equal(r.start, 2); }
+r = mk(2); H(r, ['9♠'], ['A♥']); r.p[0].score = 50; set(r, { discard: ['9♣'], deck: ['J♦'] }); E.play(r, 0, '9♠', 0); assert.equal(r.p[0].score, 50);
 // чужие карты не утекают
 r = mk(8); E.act(r, 0, { t: 'start' }, 0); const s = JSON.stringify(E.view(r, 3, 0)); assert(!s.includes('"hand":[]') && E.view(r, 3, 0).p.every(p => p.hand === undefined) && !s.includes('conn'));
 assert(!E.act(r, (r.turn + 1) % 8, { t: 'take' }, 0), 'чужой ход'); assert(!E.act(r, r.turn, { t: 'play', c: 'Z♠' }, 0));

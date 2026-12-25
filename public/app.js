@@ -147,7 +147,7 @@ function homeProfile() {
   const p = prof?.me || { games: 0, wins: 0, history: [] };
   return [h('h2', {}, t('profile')), h('div', { cls: 'gapb' }, profileChip()), h('div', { cls: 'stats' }, [[t('wins'), p.wins], [t('games'), p.games], [t('rate'), (p.games ? Math.round(p.wins / p.games * 100) : 0) + '%']].map(([a, b]) => h('div', {}, h('strong', { cls: 'num' }, String(b)), h('span', { cls: 'soft small' }, a)))),
     h('h3', {}, t('ach')), h('div', { cls: 'list' }, [1, 5, 20].map(n => h('div', { cls: 'item' }, h('span', { cls: 'grow' + (p.wins >= n ? '' : ' soft') }, t('a' + n)), h('span', { cls: p.wins >= n ? 'star on' : 'soft num', style: p.wins >= n ? 'height:auto;text-align:right' : '' }, p.wins >= n ? '★' : `${p.wins}/${n}`)))),
-    h('h3', {}, t('history')), p.history.length ? h('div', { cls: 'list' }, p.history.map(x => h('div', { cls: 'item' }, h('div', { cls: 'grow' }, h('div', {}, t(x.won ? 'won' : 'lost')), h('div', { cls: 'soft small' }, new Date(x.at).toLocaleDateString(['ru', 'kk', 'en'][set.lang], { day: 'numeric', month: 'long' }) + ', ' + t('players', x.n))), h('span', { cls: 'num' }, `${x.score} ${t('pts')}`)))) : h('p', { cls: 'soft' }, t('nohist'))];
+    h('h3', {}, t('history')), p.history.length ? h('div', { cls: 'list' }, p.history.map(x => h('div', { cls: 'item' }, h('div', { cls: 'grow' }, h('div', {}, t(x.won ? 'won' : 'lost')), h('div', { cls: 'soft small' }, new Date(x.at).toLocaleDateString(['ru', 'kk', 'en'][set.lang], { day: 'numeric', month: 'long' }) + ', ' + t('players', x.n))), h('span', { cls: 'num' }, `${num(x.score)} ${t('pts')}`)))) : h('p', { cls: 'soft' }, t('nohist'))];
 }
 function homeSettings() {
   const pick = (k, v) => { set[k] = v; keep(); draw(); }, tog = k => h('div', { cls: 'item' }, h('span', { cls: 'grow' }, t(k)), sw(set[k], () => pick(k, !set[k]), t(k)));
@@ -189,7 +189,8 @@ function hint() {
   if (S.extra) return [t('cover'), 1];
   return [t(S.drawn ? 'drawn' : S.legal.length ? 'yours' : 'nothing'), 1];
 }
-const plate = (p, sub) => h('div', { cls: 'plate' }, h('div', { cls: 'nm cut' }, h('i', { cls: p.on ? 'dot' : 'dot off' }), p.name), h('div', { cls: 'sc num' + (sub ? ' sub' : '') }, sub || String(p.score)));
+const num = n => String(n).replace('-', '−');
+const plate = (p, sub) => h('div', { cls: 'plate' }, h('div', { cls: 'nm cut' }, h('i', { cls: p.on ? 'dot' : 'dot off' }), p.name), h('div', { cls: 'sc num' + (sub ? ' sub' : '') }, sub || num(p.score)));
 let sel = null;
 function drawTable() {
   document.body.className = 'game';
@@ -255,7 +256,7 @@ function result(again) {
   const L = S.p.map((p, i) => ({ ...p, i })).filter(p => !p.late && !p.left).sort((a, b) => a.out - b.out || a.score - b.score);
   const title = end ? w === S.you ? t('youwin') : t('champ', S.p[w]?.name) : S.ev.k === 'fish' ? t('fish') : S.ev.k === 'round' ? t('wonround', S.p[win]?.name) : t('round', S.round);
   const left = h('span', { cls: 'num' }), b = boss();
-  modal('res', title, h('div', { cls: 'list res' }, L.map(p => h('div', { cls: 'item' + (p.i === w ? ' win' : '') }, av(p.av), h('div', { cls: 'grow' }, h('div', { cls: 'cut' }, p.name + (p.i === S.you ? ` (${t('you')})` : '')), p.hand?.length ? h('div', { cls: 'hc' }, p.hand.map(mini)) : null, p.last > 0 && p.score === 0 && h('div', { cls: 'soft small' }, t('burn')), p.out && h('div', { cls: 'soft small' }, t('out'))), h('span', { cls: 'num add' }, p.last ? '+' + p.last : ''), h('span', { cls: 'num tot' }, String(p.score))))),
+  modal('res', title, h('div', { cls: 'list res' }, L.map(p => h('div', { cls: 'item' + (p.i === w ? ' win' : '') }, av(p.av), h('div', { cls: 'grow' }, h('div', { cls: 'cut' }, p.name + (p.i === S.you ? ` (${t('you')})` : '')), p.hand?.length ? h('div', { cls: 'hc' }, p.hand.map(mini)) : null, p.last < 0 && h('div', { cls: 'soft small' }, t('byq')), p.last > 0 && p.score === 0 && h('div', { cls: 'soft small' }, t('burn')), p.out && h('div', { cls: 'soft small' }, t('out'))), h('span', { cls: 'num add' + (p.last < 0 ? ' less' : '') }, p.last ? (p.last > 0 ? '+' : '−') + Math.abs(p.last) : ''), h('span', { cls: 'num tot' }, num(p.score))))),
     end ? [b ? btn(t('again'), () => tx({ t: 'again' })) : h('p', { cls: 'soft', style: 'text-align:center;padding:14px 0 4px' }, t('waitagain', bossName())), btn(t('leave'), () => { tx({ t: 'leave' }); home(); }, 'line')] : b ? btn([t('nextr') + ' ', left], () => tx({ t: 'next' })) : h('p', { cls: 'soft', style: 'text-align:center;padding:14px 0 4px' }, t('nextr') + ' ', left), again);
   clearInterval(cd); if (!end) { const f = () => { left.textContent = S ? Math.max(0, Math.ceil((S.left - (Date.now() - S.at)) / 1000)) : ''; }; f(); cd = setInterval(f, 500); }
 }
